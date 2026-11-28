@@ -30,7 +30,9 @@ class Bishop(Piece):
 
     def can_capture(self, target: Position) -> bool:
         """Return True if `target` is on one of this bishop's diagonals."""
-        raise NotImplementedError
+        d_file = abs(target.file - self.position.file)
+        d_rank = abs(target.rank - self.position.rank)
+        return d_file == d_rank and d_file != 0
 
 
 class Rook(Piece):
@@ -38,12 +40,14 @@ class Rook(Piece):
 
     def can_capture(self, target: Position) -> bool:
         """Return True if `target` shares this rook's file or rank."""
-        raise NotImplementedError
+        if target == self.position:
+            return False
+        return target.file == self.position.file or target.rank == self.position.rank
 
     def move_up(self, steps: int, board_size: int = 8) -> None:
         """Move the rook `steps` squares up, wrapping from the top rank to the bottom."""
-        raise NotImplementedError
+        self.position = self.position.shifted(0, steps, board_size)
 
     def move_right(self, steps: int, board_size: int = 8) -> None:
         """Move the rook `steps` squares right, wrapping from the right-most file to the left."""
-        raise NotImplementedError
+        self.position = self.position.shifted(steps, 0, board_size)
