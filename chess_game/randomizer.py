@@ -22,7 +22,7 @@ class Coin:
 
     def toss(self) -> CoinSide:
         """Toss the coin and return HEADS or TAILS."""
-        raise NotImplementedError
+        return self.rng.choice([CoinSide.HEADS, CoinSide.TAILS])
 
 
 class Dice:
@@ -35,4 +35,4 @@ class Dice:
 
     def roll(self) -> int:
         """Roll all dice and return the sum of their faces."""
-        raise NotImplementedError
+        return sum(self.rng.randint(1, self.sides) for _ in range(self.count))
