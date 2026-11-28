@@ -51,7 +51,6 @@ class TestPlayRound:
         assert result.direction is Direction.UP
         assert result.start == Position.from_notation("h1")
         assert result.end == Position.from_notation("h6")
-        assert game.board.rook.position == Position.from_notation("h6")
 
     def test_tails_moves_right_with_wrap(self):
         game, _ = make_game([T], [7])

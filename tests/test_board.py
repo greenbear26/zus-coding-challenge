@@ -13,11 +13,23 @@ def make_board(bishop_sq: str, rook_sq: str) -> Board:
     return Board(bishop, rook)
 
 
-def test_board_holds_pieces_and_default_size():
+def test_board_exposes_piece_positions():
     board = make_board("c3", "h1")
-    assert board.bishop.position == Position.from_notation("c3")
-    assert board.rook.position == Position.from_notation("h1")
-    assert board.size == 8
+    assert board.bishop_position == Position.from_notation("c3")
+    assert board.rook_position == Position.from_notation("h1")
+
+
+def test_piece_positions_are_read_only():
+    board = make_board("c3", "h1")
+    with pytest.raises(AttributeError):
+        board.rook_position = Position.from_notation("a1")
+    with pytest.raises(AttributeError):
+        board.bishop_position = Position.from_notation("a1")
+
+
+def test_default_size_is_eight():
+    lines = str(make_board("c3", "h1")).splitlines()
+    assert len(lines) == 9  # 8 ranks + file labels
 
 
 class TestRookCanCaptureBishop:
@@ -67,10 +79,19 @@ class TestRookOnBishopSquare:
 
 def test_board_reflects_rook_moves():
     board = make_board("c3", "h1")
-    board.rook.move_up(5)  # h1 -> h6
-    board.rook.move_right(3)  # h6 -> c6 (wraps)
-    assert board.rook.position == Position.from_notation("c6")
+    board.move_rook_up(5)  # h1 -> h6
+    board.move_rook_right(3)  # h6 -> c6 (wraps)
+    assert board.rook_position == Position.from_notation("c6")
     assert board.rook_can_capture_bishop()
+
+
+def test_rook_moves_wrap_using_board_size():
+    bishop = Bishop(Color.WHITE, Position(0, 0))
+    rook = Rook(Color.BLACK, Position(3, 3))
+    board = Board(bishop, rook, size=4)
+    board.move_rook_right(1)  # file 3 -> 0 on a 4x4 board
+    board.move_rook_up(2)  # rank 3 -> 1 on a 4x4 board
+    assert board.rook_position == Position(0, 1)
 
 
 class TestStr:

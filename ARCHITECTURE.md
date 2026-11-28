@@ -51,6 +51,12 @@ zus-coding-challenge/
 
 ## Classes
 
+**Encapsulation convention:** attributes that should only be used inside their
+own class are prefixed with an underscore (e.g. `Board._rook`). When outside
+code legitimately needs to *read* one, it is exposed through a read-only
+`@property`; state changes go through methods. Immutable value types
+(`Position`, `RoundResult`, `GameResult`) keep public fields.
+
 ### `Position` — `chess_game/position.py`
 
 An immutable square on the board (`@dataclass(frozen=True)`).
@@ -73,8 +79,8 @@ Base class for all pieces (`abc.ABC`).
 
 | Member | Description |
 |---|---|
-| `color: Color` | Owning player. |
-| `position: Position` | Current square. |
+| `_color` / `color` (read-only property) | Owning player. |
+| `_position` / `position` (read-only property) | Current square. Only the piece's own move methods change it. |
 | `can_capture(target: Position) -> bool` (abstract) | Whether this piece can capture a piece standing on `target`. |
 
 ### `Bishop(Piece)`
@@ -99,9 +105,11 @@ Holds the board state.
 
 | Member | Description |
 |---|---|
-| `size: int` | Board dimension (default 8). |
-| `bishop: Bishop` | The white bishop. |
-| `rook: Rook` | The black rook. |
+| `Board(bishop: Bishop, rook: Rook, size: int = 8)` | Stores `_bishop`, `_rook`, and `_size` (all private). |
+| `bishop_position -> Position` (read-only property) | The bishop's current square. |
+| `rook_position -> Position` (read-only property) | The rook's current square. |
+| `move_rook_up(steps: int) -> None` | Moves the rook up, wrapping around this board's size. |
+| `move_rook_right(steps: int) -> None` | Moves the rook right, wrapping around this board's size. |
 | `rook_can_capture_bishop() -> bool` | Set-up step 3. |
 | `bishop_can_capture_rook() -> bool` | Set-up step 4. |
 | `rook_on_bishop_square() -> bool` | `True` if the rook occupies the bishop's square. |
@@ -114,9 +122,9 @@ Randomness is isolated here and **injectable** so tests are deterministic.
 | Member | Description |
 |---|---|
 | `CoinSide` | `Enum` with `HEADS` and `TAILS`. |
-| `Coin(rng: random.Random \| None = None)` | Uses the given RNG, or a fresh `random.Random()`. |
+| `Coin(rng: random.Random \| None = None)` | Stores the given RNG, or a fresh `random.Random()`, as private `_rng`. |
 | `Coin.toss() -> CoinSide` | Random heads/tails. |
-| `Dice(count: int = 2, sides: int = 6, rng: random.Random \| None = None)` | Configurable dice set. |
+| `Dice(count: int = 2, sides: int = 6, rng: random.Random \| None = None)` | Configurable dice set; stored as private `_count`, `_sides`, `_rng`. |
 | `Dice.roll() -> int` | Returns the sum of the dice rolls. |
 
 ### Game types — `chess_game/game.py`
@@ -134,8 +142,8 @@ Orchestrates the simulation.
 
 | Member | Description |
 |---|---|
-| `Game(board: Board, coin: Coin, dice: Dice, max_rounds: int = 15, output: Callable[[str], None] = print)` | Dependencies are injected for testability; `output` lets tests capture printed lines. |
-| `play_round(round_number: int) -> RoundResult` | Toss → roll → move (`rook.move_up` on heads, `rook.move_right` on tails) → evaluate → record and print. |
+| `Game(board: Board, coin: Coin, dice: Dice, max_rounds: int = 15, output: Callable[[str], None] = print)` | Dependencies are injected for testability (stored as private `_board`, `_coin`, `_dice`, `_max_rounds`, `_output`); `output` lets tests capture printed lines. |
+| `play_round(round_number: int) -> RoundResult` | Toss → roll → move (`board.move_rook_up` on heads, `board.move_rook_right` on tails) → evaluate → record and print. |
 | `play() -> GameResult` | Runs rounds until a game-ending outcome or `max_rounds` is reached, then prints and returns the result. |
 
 ## Game Rules

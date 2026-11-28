@@ -21,6 +21,14 @@ def test_piece_stores_color_and_position():
     assert bishop.position == sq("c3")
 
 
+def test_piece_color_and_position_are_read_only():
+    rook = Rook(Color.BLACK, sq("h1"))
+    with pytest.raises(AttributeError):
+        rook.position = sq("a1")
+    with pytest.raises(AttributeError):
+        rook.color = Color.WHITE
+
+
 class TestBishopCanCapture:
     @pytest.fixture
     def bishop(self):

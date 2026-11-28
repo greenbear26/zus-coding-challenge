@@ -21,15 +21,11 @@ class TestCoin:
         b = Coin(random.Random(42))
         assert [a.toss() for _ in range(50)] == [b.toss() for _ in range(50)]
 
-    def test_default_rng_created(self):
-        assert isinstance(Coin().rng, random.Random)
-
 
 class TestDice:
-    def test_defaults(self):
-        dice = Dice()
-        assert dice.count == 2
-        assert dice.sides == 6
+    def test_defaults_are_two_six_sided_dice(self):
+        dice = Dice()  # default count/sides and an unseeded RNG
+        assert all(2 <= dice.roll() <= 12 for _ in range(TRIALS))
 
     def test_roll_returns_int(self):
         assert isinstance(Dice().roll(), int)
