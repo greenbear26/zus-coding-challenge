@@ -5,6 +5,15 @@ Black has only a **rook**. The black rook makes random moves for 15 rounds while
 the white bishop stays fixed on c3. The rook's player wins if the rook survives
 all 15 rounds.
 
+### AI Conversation
+The conversation for the development of this project resides in `claude-conversation.txt`. 
+
+### Architecture
+The full architecture for this pproject resides in `ARCHITECTURE.md`.
+
+### Github
+To see the full git logs for this project, go to this [link](https://github.com/greenbear26/zus-coding-challenge).
+
 ## Solution
 
 ### Set Up
