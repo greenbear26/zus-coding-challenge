@@ -69,8 +69,77 @@ class Game:
 
     def play_round(self, round_number: int) -> RoundResult:
         """Toss, roll, move the rook, evaluate the landing square, then record and print."""
-        raise NotImplementedError
+        rook = self.board.rook
+        start = rook.position
+
+        coin = self.coin.toss()
+        steps = self.dice.roll()
+
+        if coin is CoinSide.HEADS:
+            direction = Direction.UP
+            rook.move_up(steps, self.board.size)
+        else:
+            direction = Direction.RIGHT
+            rook.move_right(steps, self.board.size)
+
+        outcome = self._evaluate_landing()
+        result = RoundResult(
+            round_number=round_number,
+            coin=coin,
+            direction=direction,
+            steps=steps,
+            start=start,
+            end=rook.position,
+            outcome=outcome,
+        )
+        self.output(self._format_round(result))
+        return result
 
     def play(self) -> GameResult:
         """Play rounds until the game ends or `max_rounds` is reached; print and return the result."""
-        raise NotImplementedError
+        self.output(
+            f"Start: bishop on {self.board.bishop.position.to_notation()}, "
+            f"rook on {self.board.rook.position.to_notation()}"
+        )
+
+        rounds: list[RoundResult] = []
+        for round_number in range(1, self.max_rounds + 1):
+            result = self.play_round(round_number)
+            rounds.append(result)
+
+            if result.outcome is Outcome.ROOK_CAPTURED_BISHOP:
+                self.output(
+                    f"*** The rook landed on {result.end.to_notation()} "
+                    f"and captured the bishop! ***"
+                )
+                self.output(f"Result: Black (rook) wins in round {round_number}.")
+                return GameResult(Color.BLACK, rounds, Outcome.ROOK_CAPTURED_BISHOP)
+
+            if result.outcome is Outcome.ROOK_CAPTURED_BY_BISHOP:
+                self.output(f"Result: White (bishop) wins in round {round_number}.")
+                return GameResult(Color.WHITE, rounds, Outcome.ROOK_CAPTURED_BY_BISHOP)
+
+        self.output(f"Result: Black (rook) wins - survived all {self.max_rounds} rounds.")
+        return GameResult(Color.BLACK, rounds, None)
+
+    def _evaluate_landing(self) -> Outcome:
+        """Decide the round's outcome from the rook's landing square.
+
+        Landing on the bishop's square is checked first (instant rook win).
+        """
+        if self.board.rook_on_bishop_square():
+            return Outcome.ROOK_CAPTURED_BISHOP
+        if self.board.bishop_can_capture_rook():
+            return Outcome.ROOK_CAPTURED_BY_BISHOP
+        return Outcome.ROUND_SURVIVED
+
+    @staticmethod
+    def _format_round(result: RoundResult) -> str:
+        """Format one round as a single output line."""
+        return (
+            f"Round {result.round_number:>2}: "
+            f"Coin={result.coin.name:<5} -> {result.direction.name:<5} | "
+            f"Dice sum={result.steps:<2} | "
+            f"{result.start.to_notation()} -> {result.end.to_notation()} | "
+            f"{result.outcome.value}"
+        )
