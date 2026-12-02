@@ -73,19 +73,26 @@ sum, and rook position are printed for every round.
 The full design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ### Language
-Python was used as the language of choice for this project, as it has the object oriented design principles we need as well as being easy to use and deploy. This project doesn't require tight runtimes, so using a language like python was okay.
+Python was used as the language of choice for this project, as it has the object oriented design principles we need as well as being easy to use and deploy. This project doesn't require tight runtimes, so using a language like python was okay. Using python allowed for easier running of the program, but it also has no native private attributes, making true information hiding impossible. This doesn't matter as long as convention is followed, but a language with native private attributes like Java or Go would allow for true information hiding.
+
+### Key Strengths
+
+- **Injectable randomness** allows for consistent testing of the game
+- **Notation conversion** only at the edges allows for easier operations internally while keeping views understandable
+- **Results as data**, separate from printing. RoundResult and GameResult are values, and printing happens on top of them.
+
+### Key Weaknesses
+
+- **Board class is specific** to this problem, would require modifications to complete a different problem
 
 ### Tradeoffs
-- Using python allowed for easier running of the program, but it also has no native private attributes, making true information hiding impossible
-    - This doesn't matter as long as convention is followed, but a language with native private attributes like Java would allow for true information hiding
+
 - The Rook class has 2 move methods for moving up and right, which could've been reduced to 1 with an additional direction parameter
     - I chose this method because I thought the 2 methods would be easier to read and not change the code too much, but we could equivalently use the other method
 - The Board class having methods to expose the bishop and rook's ability to capture each other requires 2 additional method wrappers
     - This does allow for better encapsulation, as the alternative is to expose the Bishop and Rook objects from the Board class
 - The Position class being immutable requires additional object construction everytime a piece changes position
     - However, this does help with preventing mistakes in changing internal properties of these Piece classes
-- The Piece abstract class isn't directly necessary
-    - It does help with extensibility if we wanted to add more pieces in the future
 
 ## How to Run
 
