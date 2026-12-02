@@ -9,7 +9,7 @@ all 15 rounds.
 The conversation for the development of this project resides in `claude-conversation.txt`. 
 
 ### Architecture
-The full architecture for this pproject resides in `ARCHITECTURE.md`.
+The full architecture for this project resides in `ARCHITECTURE.md`.
 
 ### Github
 To see the full git logs for this project, go to this [link](https://github.com/greenbear26/zus-coding-challenge).
@@ -73,7 +73,7 @@ sum, and rook position are printed for every round.
 The full design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ### Language
-Python was used as our language of choice for this project, as it has the object oriented design principles we need as well as being easy to use and deploy. This project doesn't require tight runtimes, so using a language like python was okay.
+Python was used as the language of choice for this project, as it has the object oriented design principles we need as well as being easy to use and deploy. This project doesn't require tight runtimes, so using a language like python was okay.
 
 ### Tradeoffs
 - Using python allowed for easier running of the program, but it also has no native private attributes, making true information hiding impossible
