@@ -15,7 +15,7 @@ def main() -> None:
         bishop = Bishop(Color.WHITE, Position.from_notation("c3"))
         rook = Rook(Color.BLACK, Position.from_notation("h1"))
         board = Board(bishop, rook)
-        game = Game(board, Coin(), Dice(), max_rounds=15)
+        game = Game(board, Coin(), Dice(), max_rounds=15, output=lambda _: None)
         result = game.play()
         if result.winner is Color.WHITE:
             bishop_wins += 1
